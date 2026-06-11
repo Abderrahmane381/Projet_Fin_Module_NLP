@@ -1,0 +1,83 @@
+{
+  "date": "2026-06-11T10:31:01.094638",
+  "projet": "YARA RAG Pipeline — FST Tanger 2026",
+  "groupe": "GRPP-2",
+  "llms": [
+    {
+      "nom": "Mistral-7B-Instruct-v0.1",
+      "score_moyen": 8.56,
+      "syntaxe": 1.0,
+      "latence_moy": 51.51,
+      "precision_k": 1.0
+    },
+    {
+      "nom": "TinyLlama-1.1B-Chat-v1.0",
+      "score_moyen": 4.2,
+      "syntaxe": 0.25,
+      "latence_moy": 28.29,
+      "precision_k": 1.0
+    },
+    {
+      "nom": "phi-2",
+      "score_moyen": 0.0,
+      "syntaxe": 0.0,
+      "latence_moy": 46.37,
+      "precision_k": 1.0
+    }
+  ],
+  "rag_types": {
+    "classique": {
+      "precision_k": 1.0,
+      "mrr": 1.0,
+      "score_global": 9.01,
+      "syntaxe": 1.0,
+      "latence_ret_s": 0.01,
+      "latence_gen_s": 54.23
+    },
+    "hybride": {
+      "precision_k": 1.0,
+      "mrr": 1.0,
+      "score_global": 6.84,
+      "syntaxe": 0.83,
+      "latence_ret_s": 0.01,
+      "latence_gen_s": 47.83
+    },
+    "rerank": {
+      "precision_k": 0.944,
+      "mrr": 1.0,
+      "score_global": 9.01,
+      "syntaxe": 1.0,
+      "latence_ret_s": 0.58,
+      "latence_gen_s": 55.36
+    },
+    "agentic": {
+      "precision_k": 1.0,
+      "mrr": 1.0,
+      "score_global": 7.86,
+      "syntaxe": 0.83,
+      "latence_ret_s": 0.03,
+      "latence_gen_s": 53.51
+    }
+  },
+  "dataset": {
+    "total": 80,
+    "familles": {
+      "ransomware": 13,
+      "trojan": 13,
+      "worm": 13,
+      "spyware": 13,
+      "dropper": 14,
+      "rootkit": 14
+    },
+    "sources": {
+      "manuel": 30,
+      "synthetique": 50
+    }
+  },
+  "conclusion": {
+    "meilleur_llm": "Mistral-7B-Instruct-v0.1",
+    "score_llm": 8.56,
+    "meilleur_rag": "classique",
+    "score_rag": 9.01
+  }
+}

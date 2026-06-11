@@ -1,0 +1,100 @@
+{
+  "regles": [
+    {
+      "query": "Détecter un ransomware qui chiffre les fichiers avec AES",
+      "regle": "rule Ransomware_AES {\n    meta:\n        description = \"Detection of AES encrypted files\"\n        author = \"GRPP-2\"\n        date = \"2026\"\n    strings:\n        $s1 = \"AES\" nocase\n        $s2 = \".aes\" nocase\n        $s3 = \"Chiffrement des fichiers\" nocase\n        $s4 = \"Decrypt\" nocase\n        $hex1 = { 68 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 85 C0 }\n    condition:\n        ($s1 and ($s2 or $s3)) or ($hex1 and ($s4))\n}",
+      "description": "Cette règle YARA détecte les fichiers chiffres avec l'algorithme d'encryption AES. Elle recherche les mots clés \"AES\" et \".aes\" dans le texte du fichier, ainsi que les mots clés \"Chiffrement des fichiers\" et \"Decrypt\". La règle fonctionne en deux étapes. La première étape recherche les mots clés \"AES\" et \".aes\" dans le texte du fichier. Si le mot clé \"AES\" est trouvé, la règle considère le fichier comme encrypté. Si le mot clé \".aes\" est trouvé, la règle considère le fichier comme encrypté. La deuxième étape recherche le mot clé \"Decrypt\" dans le texte du fichier. Si le mot clé \"Decrypt\" est trouvé, la règle considère le fichier comme encrypté.",
+      "rag_type": "hybride"
+    },
+    {
+      "query": "Trojan ouvrant un reverse shell",
+      "regle": "rule Trojan_ReverseShell {\n    meta:\n        description = \"Trojan reverse shell vers serveur attaquant\"\n        author = \"Dataset_YARA\"\n        date = \"2026\"\n    strings:\n        $sock = \"WSAStartup\"\n        $connect = \"connect\" fullword\n        $cmd = \"cmd.exe\" nocase\n        $dup = \"SetStdHandle\"\n        $pipe = \"CreatePipe\"\n        $hex_rev = { 6A 10 53 FF 15 ?? ?? ?? ?? 85 C0 }\n    condition:\n        $sock and $connect and $cmd and (1 of ($dup, $pipe))\n}",
+      "description": "Cette règle YARA détecte un Trojan qui établit un reverse shell vers un serveur attaquant pour le contrôle à distance. Elle utilise les fonctions WSAStartup, connect, cmd.exe, SetStdHandle, CreatePipe et la variable hexadécimale rev pour réaliser ce processus.",
+      "rag_type": "hybride"
+    },
+    {
+      "query": "Trojan modifiant le registre Windows",
+      "regle": "rule Trojan_RegistryPersistence {\n    meta:\n        description = \"Trojan avec persistance via registre Windows\"\n        author = \"Dataset_YARA\"\n        date = \"2026\"\n    strings:\n        $reg1 = \"SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\" nocase\n        $reg2 = \"RegSetValueEx\"\n        $hkcu = \"HKEY_CURRENT_USER\" nocase\n        $hklm = \"HKEY_LOCAL_MACHINE\" nocase\n        $hex_reg = { 68 ?? ?? ?? ?? 6A 00 FF 15 ?? ?? ?? ?? 85 C0 }\n    condition:\n        $reg1 and $reg2 and (1 of ($hkcu, $hklm))\n}",
+      "description": "",
+      "rag_type": "hybride"
+    },
+    {
+      "query": "Worm se propageant via SMB",
+      "regle": "rule Worm_SMBPropagation {\n    meta:\n        description = \"Ver se propageant via partages SMB\"\n        author = \"Dataset_YARA\"\n        date = \"2026\"\n    strings:\n        $smb = \"\\\\\\\\%s\\\\\" nocase\n        $net1 = \"WNetOpenEnumW\"\n        $net2 = \"WNetEnumResourceW\"\n        $copy = \"CopyFileW\"\n        $ipc = \"IPC$\" nocase\n        $admin = \"ADMIN$\" nocase\n    condition:\n        (1 of ($net*)) and $copy and (1 of ($ipc, $admin))\n}",
+      "description": "Cette règle YARA détecte un ver qui se propage via les partages SMB. Elle utilise les strings suivantes :\n\n* `$smb` : la syntaxe `\\\\\\\\%s\\\\` pour les partages SMB, où `%s` est le nom du partage.\n* `$net1` : la fonction `WNetOpenEnumW` pour l'enumeration des partages.\n* `$net2` : la fonction `WNetEnumResourceW` pour l'enumeration des partages.\n* `$copy` : la fonction `CopyFileW` pour la copie de fichiers.\n* `$ipc` : la syntaxe `IPC$` pour les interfaces de programmation en commun (IPC).\n* `$admin` : la syntaxe `ADMIN$` pour les interfaces de programmation en commun (IPC).\n\nLa règle utilise une condition logique pour détecter le ver :\n\n* (1 de `$net*`) : cela signifie qu'il existe au moins une des fonctions `WNetOpenEnumW` et `WNetEnumResourceW` dans le code du ver.\n* `$copy` : cela signifie que le ver utilise la fonction `CopyFileW` pour copier des fichiers.\n* (1 de `$ipc` ou `$admin`) : c",
+      "rag_type": "hybride"
+    },
+    {
+      "query": "Worm copiant sur clé USB",
+      "regle": "rule Worm_USBSpread {\n    meta:\n        description = \"Ver se copiant sur les peripheriques USB\"\n        author = \"Dataset_YARA\"\n        date = \"2026\"\n    strings:\n        $drive = \"GetDriveTypeW\"\n        $removable = { 02 00 00 00 }\n        $copy = \"CopyFileW\"\n        $autorun = \"autorun.inf\" nocase\n        $monitor = \"WM_DEVICECHANGE\"\n    condition:\n        $drive and $copy and (1 of ($autorun, $monitor))\n}",
+      "description": "Cette règle YARA détecte la présence d'un ver qui se copie automatiquement sur les clés USB connectées au système. Le ver utilise la fonctionnalité autorun pour se copier sur les périphériques USB. Il utilise également la fonctionnalité CopyFileW pour se copier sur les périphériques USB. Enfin, il utilise la fonctionnalité WM_DEVICECHANGE pour détecter les changements de périphériques USB connectés au système.",
+      "rag_type": "hybride"
+    },
+    {
+      "query": "Spyware enregistrant les touches clavier",
+      "regle": "rule Spyware_Keylogger {\n    meta:\n        description = \"Keylogger via hook clavier Windows\"\n        author = \"Dataset_YARA\"\n        date = \"2026\"\n    strings:\n        $hook1 = \"SetWindowsHookExW\"\n        $hook2 = \"GetAsyncKeyState\"\n        $hook3 = \"WH_KEYBOARD_LL\"\n        $log = \"WriteFile\"\n        $hex_hook = { 6A 00 6A 0D FF 15 ?? ?? ?? ?? 85 C0 }\n    condition:\n        (1 of ($hook*)) and $log\n}",
+      "description": "Cette règle YARA détecte un spyware qui utilise des hooks Windows pour enregistrer toutes les frappes clavier et les sauver dans un fichier. Le spyware utilise la fonction `SetWindowsHookExW` pour créer un hook clavier (`WH_KEYBOARD_LL`) et la fonction `GetAsyncKeyState` pour récupérer l'état des touches pressées. Le spyware enregistre les frappes clavier dans un fichier via la fonction `WriteFile`.\n\nLa règle YARA utilise des expressions régulières pour rechercher les fonctions spécifiques dans le code. La variable `$hook1`, `$hook2`, et `$hook3` correspondent respectivement à `SetWindowsHookExW`, `GetAsyncKeyState`, et `WH_KEYBOARD_LL`. La variable `$log` correspond à `WriteFile`. La variable `$hex_hook` correspond à une partie de la fonction `SetWindowsHookExW` en hexadécimal.\n\nLa règle YARA utilise une condition logique pour détecter le spyware. La condition logique `(1 of ($hook*)) and $log` recherche si au moins une des variables `$hook*` est présente et si la variable `$log` est présente.\n\nLa famille de ce spyware est la famille des spyware, le niveau de danger est élevé, et les techniques utilis",
+      "rag_type": "hybride"
+    },
+    {
+      "query": "Spyware capturant l'écran",
+      "regle": "rule Spyware_Screenshot {\n    meta:\n        description = \"Spyware capturant l'écran\"\n        author      = \"GRPP-2\"\n        date        = \"2026\"\n    strings:\n        $blt = \"BitBlt\"\n        $desktop = \"GetDesktopWindow\"\n        $dc = \"GetWindowDC\"\n        $bmp = \"CreateCompatibleBitmap\"\n        $send = \"InternetWriteFile\"\n    condition:\n        $blt and $desktop and $dc and $bmp\n}",
+      "description": "Cette règle YARA détecte un spyware qui capture l'écran de l'ordinateur et le transmet au serveur attaquant. Le spyware utilise les fonctions BitBlt, GetDesktopWindow, GetWindowDC, CreateCompatibleBitmap et InternetWriteFile pour capturer l'écran, le window handle, le DC, le bitmap compatible et l'envoi du fichier sur le serveur attaquant.",
+      "rag_type": "hybride"
+    },
+    {
+      "query": "Dropper utilisant PowerShell",
+      "regle": "rule Dropper_PowerShell {\n    meta:\n        description = \"Dropper via PowerShell avec download et execution\"\n        author = \"Dataset_YARA\"\n        date = \"2026\"\n    strings:\n        $ps1 = \"powershell\" nocase\n        $download = \"DownloadString\" nocase\n        $iex = \"IEX\" nocase\n        $bypass = \"ExecutionPolicy Bypass\" nocase\n        $enc = \"-EncodedCommand\" nocase\n        $webclient = \"Net.WebClient\" nocase\n    condition:\n        $ps1 and (1 of ($download, $webclient)) and (1 of ($iex, $bypass, $enc))\n}",
+      "description": "",
+      "rag_type": "hybride"
+    },
+    {
+      "query": "Dropper cachant payload dans ZIP",
+      "regle": "rule Dropper_ZIPExtraction {\n    meta:\n        description = \"Dropper extrayant payload depuis archive ZIP\"\n        author = \"Dataset_YARA\"\n        date = \"2026\"\n    strings:\n        $zip_magic = { 50 4B 03 04 }\n        $resource = \"FindResourceW\"\n        $load = \"LoadResource\"\n        $extract = \"LockResource\"\n        $write = \"WriteFile\"\n    condition:\n        $zip_magic and (2 of ($resource, $load, $extract)) and $write\n}",
+      "description": "",
+      "rag_type": "hybride"
+    },
+    {
+      "query": "Rootkit masquant processus via DKOM",
+      "regle": "rule Rootkit_ProcessHiding {\n    meta:\n        description = \"Rootkit masquant processus via DKOM\"\n        author      = \"Dataset_YARA\"\n        date        = \"2026\"\n    strings:\n        $eproc = \"EPROCESS\" nocase\n        $links = \"ActiveProcessLinks\" nocase\n        $flink = { 8B 80 ?? 00 00 00 8B 40 04 89 40 FC }\n        $pslist = \"PsGetCurrentProcess\"\n        $hide = \"RemoveEntryList\"\n    condition:\n        (1 of ($eproc, $links)) and (1 of ($flink, $hide))\n}",
+      "description": "Cette règle YARA détecte un rootkit qui masque des processus via DKOM. Le rootkit utilise les fonctions EPROCESS et ActiveProcessLinks pour récupérer des informations sur les processus, puis utilise la fonction RemoveEntryList pour supprimer les entrées de ces processus de la liste des processus actifs. Enfin, le rootkit utilise la fonction PsGetCurrentProcess pour récupérer une liste des processus actifs, et supprime les entrées correspondantes de la liste.\n\nReference :\nFamille : rootkit | Danger : critique | Techniques : DKOM, EPROCESS, ActiveProcessLinks, RemoveEntryList, PsGetCurrentProcess, RemoveEntryList",
+      "rag_type": "hybride"
+    }
+  ],
+  "clusters": {
+    "Cluster_0": [
+      "Détecter un ransomware qui chiffre les fichiers avec AES"
+    ],
+    "Cluster_3": [
+      "Trojan ouvrant un reverse shell",
+      "Spyware capturant l'écran"
+    ],
+    "Cluster_1": [
+      "Trojan modifiant le registre Windows",
+      "Dropper utilisant PowerShell",
+      "Dropper cachant payload dans ZIP"
+    ],
+    "Cluster_2": [
+      "Worm se propageant via SMB",
+      "Spyware enregistrant les touches clavier"
+    ],
+    "Cluster_5": [
+      "Worm copiant sur clé USB"
+    ],
+    "Cluster_4": [
+      "Rootkit masquant processus via DKOM"
+    ]
+  },
+  "labels": [
+    0,
+    3,
+    1,
+    2,
+    5,
+    2,
+    3,
+    1,
+    1,
+    4
+  ]
+}
